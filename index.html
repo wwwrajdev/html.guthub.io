@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ai4colab G Generator | Protocol v6.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Roboto:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- CORE DESIGN TOKENS --- */
+        :root {
+            --bg-base: #0F0F0F;
+            --bg-surface: #1C1C1C;
+            --accent-blue: #24A1DE;
+            --text-primary: #FFFFFF;
+            --text-secondary: #8E8E93;
+            --border-color: #242424;
+            --badge-1: #4285F4; /* Gmail Blue */
+            --badge-2: #EA4335; /* Googlemail Red */
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            padding-top: 135px; /* Safespace for Header */
+            padding-bottom: 90px; /* Safespace for Footer */
+            overflow-x: hidden;
+        }
+
+        /* --- ADVANCED GLASSMORPHISM HEADER --- */
+        .header-fixed {
+            position: fixed; top: 0; width: 100%;
+            background: rgba(28, 28, 28, 0.95);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-top { padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+        
+        .brand-logo { font-family: 'Poppins', sans-serif; font-size: 22px; letter-spacing: -1px; display: flex; align-items: center; }
+        .brand-tag { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.9); margin-left: 8px; border-left: 2px solid var(--border-color); padding-left: 8px;}
+
+        .search-area { padding: 0 20px 12px 20px; }
+        .search-box {
+            background: #242424; border-radius: 12px; padding: 10px 15px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .search-box input {
+            background: none; border: none; color: white; width: 100%; outline: none; font-size: 15px; font-weight: 500;
+        }
+        .search-box input::placeholder { color: var(--text-secondary); font-weight: 400; }
+
+        /* --- SCROLLABLE TABS --- */
+        .tabs-container {
+            display: flex; gap: 8px; padding: 0 20px 12px 20px;
+            overflow-x: auto; scrollbar-width: none;
+        }
+        .tabs-container::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 500;
+            color: var(--text-secondary); background: transparent; border: 1px solid transparent;
+            white-space: nowrap; cursor: pointer; transition: 0.2s ease-in-out;
+        }
+        .tab-btn.active {
+            background: rgba(36, 161, 222, 0.15); color: var(--accent-blue); border-color: rgba(36, 161, 222, 0.3);
+        }
+        .tab-add { background: #242424; color: var(--accent-blue); font-weight: 700; font-size: 16px; padding: 4px 14px; }
+
+        /* --- TELEGRAM SKELETON LIST --- */
+        .matrix-feed { display: flex; flex-direction: column; }
+        .row-item {
+            display: flex; padding: 12px 20px; gap: 15px;
+            border-bottom: 1px solid var(--border-color); cursor: pointer; transition: background 0.2s;
+        }
+        .row-item:active { background: rgba(255,255,255,0.05); }
+
+        .avatar {
+            width: 50px; height: 50px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 18px; flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .av-1 { background: linear-gradient(135deg, var(--badge-1), #1a73e8); }
+        .av-2 { background: linear-gradient(135deg, var(--badge-2), #c5221f); }
+
+        .row-data { flex-grow: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+        .data-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+        .email-address { font-weight: 600; font-size: 15px; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .email-address.used { color: var(--accent-blue); }
+        .timestamp { font-size: 11px; color: var(--text-secondary); white-space: nowrap; margin-left: 10px; }
+
+        .data-footer { display: flex; justify-content: space-between; align-items: center; }
+        .meta-info { font-size: 13px; color: var(--text-secondary); }
+        .usage-badge { background: var(--accent-blue); color: white; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
+
+        /* --- FIXED FOOTER & FAB --- */
+        .fab-export {
+            position: fixed; bottom: 85px; right: 20px;
+            width: 56px; height: 56px; background: var(--accent-blue); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.5); cursor: pointer; border: none; color: white; font-size: 24px; z-index: 900;
+            transition: transform 0.1s;
+        }
+        .fab-export:active { transform: scale(0.92); }
+
+        .footer-fixed {
+            position: fixed; bottom: 0; width: 100%;
+            background: var(--bg-surface); border-top: 1px solid var(--border-color);
+            display: flex; justify-content: space-around; align-items: center; padding: 10px 0 20px 0; z-index: 1000;
+        }
+        .nav-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-secondary); font-size: 10px; font-weight: 500; cursor: pointer; border: none; background: none; }
+        .nav-btn.active { color: var(--accent-blue); }
+        .nav-icon { font-size: 20px; }
+
+        /* --- MODALS & TOASTS --- */
+        .toast {
+            position: fixed; top: 150px; left: 50%; transform: translateX(-50%);
+            background: var(--accent-blue); color: white; padding: 8px 16px; border-radius: 20px;
+            font-size: 13px; font-weight: 500; z-index: 2000; opacity: 0; transition: opacity 0.3s; pointer-events: none;
+        }
+
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(4px); z-index: 3000; align-items: center; justify-content: center;
+        }
+        .modal-card {
+            background: var(--bg-surface); width: 85%; max-width: 320px; padding: 24px;
+            border-radius: 16px; border: 1px solid var(--border-color); text-align: center;
+        }
+        .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 5px; }
+        .modal-sub { font-size: 12px; color: var(--text-secondary); margin-bottom: 15px; }
+        .modal-input {
+            width: 100%; background: var(--bg-base); border: 1px solid var(--border-color);
+            color: white; padding: 12px; border-radius: 10px; outline: none; margin-bottom: 20px;
+        }
+        .modal-input:focus { border-color: var(--accent-blue); }
+        .modal-actions { display: flex; gap: 10px; }
+        .btn-primary { flex: 1; background: var(--accent-blue); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+        .btn-cancel { flex: 1; background: #333; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="toastAlert" class="toast">Address Copied & Logged</div>
+
+    <!-- MODAL: ADD LABEL -->
+    <div id="addLabelModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-title">New Tracking Tag</div>
+            <div class="modal-sub">Inject a custom +suffix into the matrix</div>
+            <input type="text" id="newTagInput" class="modal-input" placeholder="e.g. netflix, vault, work" autocomplete="off">
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn-primary" onclick="saveNewTab()">Inject</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header-fixed">
+        <div class="header-top">
+            <div class="brand-logo">
+                <span style="color:var(--badge-1)">a</span><span style="color:var(--badge-2)">i</span><span style="color:#FBBC05">4</span><span style="color:var(--badge-1)">c</span><span style="color:#34A853">o</span><span style="color:var(--badge-2)">l</span><span style="color:var(--badge-1)">a</span><span style="color:#34A853">b</span>
+                <span class="brand-tag">G Gen</span>
+            </div>
+            <div style="color: var(--text-secondary); font-size: 18px;">⋮</div>
+        </div>
+        
+        <div class="search-area">
+            <div class="search-box">
+                <span style="font-size: 16px;">🔍</span>
+                <input type="text" id="masterUser" value="wwwrajdeepsharma369" placeholder="Master Username" oninput="resetMatrix()">
+            </div>
+        </div>
+
+        <div class="tabs-container" id="tabContainer">
+            <button class="tab-btn active" onclick="switchFilter('all', this)">All Matrix</button>
+            <button class="tab-btn" onclick="switchFilter('1', this)">Gmail [1]</button>
+            <button class="tab-btn" onclick="switchFilter('2', this)">G-Mail [2]</button>
+            <button class="tab-btn" onclick="switchFilter('lab', this)">Lab Tracking</button>
+            <!-- Custom tabs injected here -->
+            <button class="tab-btn tab-add" onclick="openModal()">+</button>
+        </div>
+    </header>
+
+    <!-- FEED -->
+    <main class="matrix-feed" id="feedArea">
+        <!-- JS Output -->
+    </main>
+
+    <!-- FLOATING ACTION -->
+    <button class="fab-export" onclick="executeExport()">
+        📥
+    </button>
+
+    <!-- FOOTER -->
+    <footer class="footer-fixed">
+        <button class="nav-btn active">
+            <span class="nav-icon">📊</span>
+            <span>Total: <b id="statTotal">0</b></span>
+        </button>
+        <button class="nav-btn" onclick="alert('Audit logs are silently recording all copy actions.')">
+            <span class="nav-icon">📜</span>
+            <span>Logs: <b id="statLogs">0</b></span>
+        </button>
+        <button class="nav-btn" onclick="executeSecurityWipe()">
+            <span class="nav-icon">🛡️</span>
+            <span>Security</span>
+        </button>
+        <button class="nav-btn">
+            <span class="nav-icon">⚙️</span>
+            <span>Settings</span>
+        </button>
+    </footer>
+
+<script>
+    /**
+     * ai4colab Matrix Engine - Core Logic
+     * Engineered for Dell Latitude optimization & deepweb aesthetic
+     */
+    
+    let activeFilter = 'all';
+    let visibleChunk = 40;
+    let customTags = [];
+    
+    // Initialize system
+    function initSystem() {
+        // Load custom tabs
+        const savedTabs = JSON.parse(localStorage.getItem('ai4_custom_tags') || "[]");
+        customTags = savedTabs;
+        const container = document.getElementById('tabContainer');
+        const addBtn = container.querySelector('.tab-add');
+        
+        savedTabs.forEach(tag => {
+            const btn = document.createElement('button');
+            btn.className = 'tab-btn';
+            btn.innerText = `+${tag}`;
+            btn.onclick = function() { switchFilter(tag, this); };
+            container.insertBefore(btn, addBtn);
+        });
+
+        renderEngine();
+    }
+
+    // Modal Control
+    function openModal() { 
+        document.getElementById('addLabelModal').style.display = 'flex'; 
+        setTimeout(() => document.getElementById('newTagInput').focus(), 100);
+    }
+    function closeModal() { 
+        document.getElementById('addLabelModal').style.display = 'none'; 
+        document.getElementById('newTagInput').value = '';
+    }
+
+    function saveNewTab() {
+        const input = document.getElementById('newTagInput').value.trim();
+        if(input && !customTags.includes(input)) {
+            customTags.push(input);
+            localStorage.setItem('ai4_custom_tags', JSON.stringify(customTags));
+            
+            const container = document.getElementById('tabContainer');
+            const addBtn = container.querySelector('.tab-add');
+            const btn = document.createElement('button');
+            btn.className = 'tab-btn';
+            btn.innerText = `+${input}`;
+            btn.onclick = function() { switchFilter(input, this); };
+            container.insertBefore(btn, addBtn);
+        }
+        closeModal();
+    }
+
+    // Filter Control
+    function switchFilter(filterKey, element) {
+        activeFilter = filterKey;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        element.classList.add('active');
+        resetMatrix();
+    }
+
+    function resetMatrix() {
+        visibleChunk = 40;
+        window.scrollTo(0,0);
+        renderEngine();
+    }
+
+    // Matrix Permutation Logic
+    function getVariation(index) {
+        const username = document.getElementById('masterUser').value.trim() || 'user';
+        const cycle = index % 4; // 0: Gmail, 1: Gmail+, 2: GMail, 3: GMail+
+        const dotConfig = Math.floor(index / 4);
+        
+        let aliasBase = username[0];
+        for (let i = 0; i < username.length - 1; i++) {
+            if ((dotConfig >> i) & 1) aliasBase += ".";
+            aliasBase += username[i + 1];
+        }
+
+        const isDomain1 = (cycle < 2);
+        const domain = isDomain1 ? "@gmail.com" : "@googlemail.com";
+        const typeId = isDomain1 ? '1' : '2';
+        const isTagged = (cycle === 1 || cycle === 3);
+
+        // Architectural Rule: Strict filtering for '1' and '2' (No tags allowed in these views)
+        let suffix = "";
+        let passesFilter = false;
+
+        if (activeFilter === 'all') {
+            passesFilter = true;
+            if (isTagged) suffix = "+lab";
+        } else if (activeFilter === '1') {
+            passesFilter = (typeId === '1' && !isTagged); // Pure dots only
+        } else if (activeFilter === '2') {
+            passesFilter = (typeId === '2' && !isTagged); // Pure dots only
+        } else if (activeFilter === 'lab') {
+            passesFilter = isTagged;
+            suffix = "+lab";
+        } else {
+            // Custom Tab Selected
+            passesFilter = isTagged;
+            suffix = "+" + activeFilter;
+        }
+
+        return { email: aliasBase + suffix + domain, type: typeId, isTagged, valid: passesFilter };
+    }
+
+    // Rendering Engine
+    function renderEngine() {
+        const username = document.getElementById('masterUser').value.trim();
+        const logs = JSON.parse(localStorage.getItem('ai4_audit_logs') || "[]");
+        
+        // Update Footer Stats
+        const totalPossible = Math.pow(2, username.length - 1) * 4;
+        document.getElementById('statTotal').innerText = totalPossible > 1000000 ? (totalPossible/1000000).toFixed(1)+'M' : totalPossible.toLocaleString();
+        document.getElementById('statLogs').innerText = logs.length;
+
+        let domString = "";
+        let renderedCount = 0;
+        let iterator = 0;
+        const cutoff = Math.pow(2, username.length - 1) * 4;
+
+        while (renderedCount < visibleChunk && iterator < cutoff) {
+            const data = getVariation(iterator);
+            iterator++;
+
+            if (!data.valid) continue;
+
+            // Audit Check
+            const historyHits = logs.filter(l => l.email === data.email);
+            const timesUsed = historyHits.length;
+            const lastTime = timesUsed > 0 ? historyHits[0].time : '12:00 PM';
+
+            domString += `
+            <div class="row-item" onclick="executeCopy('${data.email}', '${data.type}')">
+                <div class="avatar av-${data.type}">${data.type}</div>
+                <div class="row-data">
+                    <div class="data-header">
+                        <span class="email-address ${timesUsed > 0 ? 'used' : ''}">${data.email}</span>
+                        <span class="timestamp">${timesUsed > 0 ? '✓ '+lastTime : lastTime}</span>
+                    </div>
+                    <div class="data-footer">
+                        <span class="meta-info">Group [${data.type}] Verified ${data.isTagged ? '• Tagged' : ''}</span>
+                        ${timesUsed > 0 ? `<span class="usage-badge">${timesUsed}</span>` : ''}
+                    </div>
+                </div>
+            </div>`;
+            renderedCount++;
+        }
+        
+        document.getElementById('feedArea').innerHTML = domString;
+    }
+
+    // Action Execution: Copy & Log
+    function executeCopy(email, type) {
+        // Fallback robust copy
+        const temp = document.createElement("textarea");
+        temp.value = email;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+
+        // Save to audit trail
+        const now = new Date();
+        const logEntry = {
+            email: email,
+            type: type,
+            time: now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+            date: now.toLocaleDateString()
+        };
+
+        let logs = JSON.parse(localStorage.getItem('ai4_audit_logs') || "[]");
+        logs.unshift(logEntry); // Add to top
+        localStorage.setItem('ai4_audit_logs', JSON.stringify(logs));
+
+        // Toast Feedback
+        const toast = document.getElementById('toastAlert');
+        toast.style.opacity = '1';
+        setTimeout(() => toast.style.opacity = '0', 2000);
+
+        // Fast re-render to show updated badge
+        renderEngine();
+    }
+
+    // Action Execution: Export
+    function executeExport() {
+        const logs = JSON.parse(localStorage.getItem('ai4_audit_logs') || "[]");
+        if(logs.length === 0) {
+            alert("Protocol Error: No logs available to export.");
+            return;
+        }
+        
+        let csvContent = "DomainGroup,TargetEmail,DateLogged,TimeLogged\n";
+        logs.forEach(l => {
+            csvContent += `${l.type},${l.email},${l.date},${l.time}\n`;
+        });
+
+        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `ai4colab_SecurityAudit_${Date.now()}.csv`;
+        a.click();
+    }
+
+    // Action Execution: Security Wipe
+    function executeSecurityWipe() {
+        if(confirm("SECURITY OVERRIDE: Are you sure you want to permanently wipe all local audit logs and custom tags?")) {
+            localStorage.removeItem('ai4_audit_logs');
+            localStorage.removeItem('ai4_custom_tags');
+            customTags = [];
+            
+            // Clean UI tabs
+            const container = document.getElementById('tabContainer');
+            const btns = container.querySelectorAll('.tab-btn');
+            btns.forEach(b => {
+                if(b.innerText.startsWith('+')) b.remove();
+            });
+            
+            switchFilter('all', btns[0]); // Reset to all
+        }
+    }
+
+    // Infinite Scroll Monitor
+    window.onscroll = function() {
+        if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 250) {
+            visibleChunk += 30;
+            renderEngine();
+        }
+    };
+
+    // Boot
+    window.onload = initSystem;
+</script>
+</body>
+</html>
+
+
